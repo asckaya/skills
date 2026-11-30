@@ -1,0 +1,32 @@
+{
+  "log": { "level": "info", "timestamp": true },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": "vless-reality-in",
+      "listen": "::",
+      "listen_port": 443,
+      "tcp_fast_open": true,
+      "users": [
+        {
+          "name": "${ADMIN_USER}",
+          "uuid": "${VLESS_UUID}",
+          "flow": "xtls-rprx-vision"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "${REALITY_SNI}",
+        "reality": {
+          "enabled": true,
+          "handshake": { "server": "${REALITY_SNI}", "server_port": 443 },
+          "private_key": "<sing-box generate reality-keypair 的 PrivateKey>",
+          "short_id": ["${REALITY_SHORT_ID}"]
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    { "type": "direct", "tag": "direct" }
+  ]
+}

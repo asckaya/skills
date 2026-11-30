@@ -1,0 +1,32 @@
+# 分享链接格式示例（占位符版）——直接发给朋友的是填好真实值的版本，不要分享本文件对应的“填好版”。
+# 出链接的标准方式：scripts/singbox-share.sh -c /etc/sing-box/config.json -o <目录>
+#   （自动处理 1:1 NAT、自动带 v6、从私钥现算 pbk）
+
+# ===== VLESS + REALITY（主力，443/tcp）=====
+# IPv4
+vless://${VLESS_UUID}@${SERVER_HOST}:443?security=reality&pbk=${REALITY_PUBKEY_443}&fp=chrome&sid=${REALITY_SHORT_ID}&sni=${REALITY_SNI}&flow=xtls-rprx-vision&encryption=none&type=tcp&headerType=none#${SERVER_HOSTNAME}
+# IPv6（主机名必须用 [] 包起来；没有 v6 就删掉这一行）
+vless://${VLESS_UUID}@[${SERVER_IPV6}]:443?security=reality&pbk=${REALITY_PUBKEY_443}&fp=chrome&sid=${REALITY_SHORT_ID}&sni=${REALITY_SNI}&flow=xtls-rprx-vision&encryption=none&type=tcp&headerType=none#${SERVER_HOSTNAME}%20v6
+
+# ===== VLESS + REALITY → WARP 出口（8443/tcp；参数同上，端口与公钥不同）=====
+vless://${VLESS_UUID}@${SERVER_HOST}:8443?security=reality&pbk=${REALITY_PUBKEY_8443}&fp=chrome&sid=${REALITY_SHORT_ID}&sni=${REALITY_SNI}&flow=xtls-rprx-vision&encryption=none&type=tcp&headerType=none#${SERVER_HOSTNAME}%20WARP
+
+# ===== Hysteria2（443/udp；有域名用正式证书，无域名自签 + insecure=1）=====
+hysteria2://${PROXY_PASSWORD}@${SERVER_HOST}:443?sni=${SERVER_DOMAIN}&insecure=0&obfs=salamander&obfs-password=${PROXY_PASSWORD}&alpn=h3#${SERVER_HOSTNAME}%20hy2
+# 自签版：
+# hysteria2://${PROXY_PASSWORD}@${SERVER_HOST}:443?sni=node&insecure=1&obfs=salamander&obfs-password=${PROXY_PASSWORD}&alpn=h3#${SERVER_HOSTNAME}%20hy2
+
+# ===== TUIC（示例；与 hy2 二选一即可）=====
+# tuic://${VLESS_UUID}:${PROXY_PASSWORD}@${SERVER_HOST}:443?sni=${SERVER_DOMAIN}&alpn=h3&congestion_control=bbr#${SERVER_HOSTNAME}%20tuic
+
+# ===== Trojan / AnyTLS（TLS 终结型，需要证书）=====
+# trojan://${PROXY_PASSWORD}@${SERVER_HOST}:443?sni=${SERVER_DOMAIN}#${SERVER_HOSTNAME}%20trojan
+# anytls://${PROXY_PASSWORD}@${SERVER_HOST}:443?sni=${SERVER_DOMAIN}#${SERVER_HOSTNAME}%20anytls
+
+# ===== Shadowsocks 2022（跳板/内网场景）=====
+# ss://$(printf '%s' "2022-blake3-aes-128-gcm:${PROXY_PASSWORD}" | base64 | tr '+/' '-_' | tr -d '=')@${SERVER_HOST}:8388#${SERVER_HOSTNAME}%20ss
+
+# 要领：
+# 1) 显示名里 %20 是空格；多机时在名字里带地名前缀（别带公司/真实地址信息）。
+# 2) 改 UUID / 密码 / short_id / 私钥后，所有链接必须重新生成并重新分发。
+# 3) 二维码图片 = 凭据图片：别发群聊；qrencode -o node.png -s 10 -m 2 -l M "<链接>"。
