@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Build every generated asset. Output root: $PAPER_HTML (default: <cwd>/html)
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, existsSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { cpSync, mkdirSync, existsSync, writeFileSync, rmSync } from 'node:fs';
+import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -17,10 +17,17 @@ if (!existsSync(join(skill, 'node_modules'))) {
 mkdirSync(join(assets, 'vendor/katex/fonts'), { recursive: true });
 
 const bin = (name) => join(skill, 'node_modules/.bin', name);
+// The stylesheet lives in this skill but styles a project elsewhere: compile through a
+// generated entry that imports it and adds the project's pages as content sources.
+// Without this, Tailwind only sees the skill's own files and emits no utility classes
+// for the pages (the old relative @source broke when the skill moved out of html/).
+const entry = join(skill, '.build-entry.css');
 const run = (cmd, args) => { console.log('>', cmd, args.join(' ')); execFileSync(cmd, args, { stdio: 'inherit' }); };
 
 // 1) Tailwind -> assets/style.css
-run(bin('tailwindcss'), ['-i', join(skill, 'src/style.css'), '-o', join(assets, 'style.css'), '--minify']);
+writeFileSync(entry, `@import "./src/style.css";\n@source "${relative(skill, out)}/**/*.html";\n`);
+run(bin('tailwindcss'), ['-i', entry, '-o', join(assets, 'style.css'), '--minify']);
+rmSync(entry, { force: true });
 
 // 2) three.js demo -> assets/vendor/traj3d.js
 run(bin('esbuild'), [join(skill, 'src/traj3d.js'), '--bundle', '--minify', '--format=iife',

@@ -159,10 +159,10 @@
 <p class="sub">样式表只有一份：<code>src/style.css</code>（Tailwind v4）→ <code>scripts/build.mjs</code> → <code>assets/style.css</code>。页面上<b>不要</b>再写 <code>&lt;style&gt;</code>，也不要手改 <code>assets/style.css</code>（下次构建就没了）。</p>
 
 <div class="warn"><span class="ttl">Caveat · 工具类是"编译期快照"</span>
-<p>Tailwind 只把<b>构建时扫得到</b>的类名写进产物。你在页面里新写一个 <code>md:grid-cols-3</code> 而没有重新构建，它会<b>静默失效</b>——不报错、不警告，只是没生效。所以本节不放工具类示例：示例本身在没重建的仓库里就是坏的。</p>
+<p>Tailwind 只把<b>构建时扫得到</b>的类名写进产物。构建脚本会把 <code>html/**/*.html</code> 加进内容源，所以你在页面上写什么类，构建后就有——但<b>必须重建一次</b>。新写一个 <code>md:grid-cols-3</code> 而不重建，它会<b>静默失效</b>：不报错、不警告，只是没生效。</p>
 </div>
 
-<p>改完样式后：<code>bash .agents/skills/&lt;skill-dir&gt;/scripts/setup.sh</code>（内部就是 <code>node scripts/build.mjs</code>），然后刷新本页确认组件没被砸坏。构建还会顺带把 <code>runtime/{app,widgets,math}.js</code> 拷进 <code>assets/</code>——<b>手改 <code>assets/widgets.js</code> 等于白改</b>。</p>
+<p>改完样式或新增工具类后，在<b>仓库根目录</b>跑 <code>bash .agents/skills/&lt;skill-dir&gt;/scripts/setup.sh</code>：它默认输出到<b>你所在目录</b>的 <code>html/</code>（可用 <code>PAPER_HTML=…</code> 覆盖），不是 skill 自己的目录。然后刷新本页确认组件没被砸坏。构建还会顺带把 <code>runtime/{app,widgets,math}.js</code> 拷进 <code>assets/</code>——<b>手改 <code>assets/widgets.js</code> 等于白改</b>。</p>
 
 <h2 id="t11"><span class="sn">11</span>禁止清单</h2>
 <div class="tw">

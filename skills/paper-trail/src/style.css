@@ -36,7 +36,9 @@
 }
 
 /* content sources for utility extraction */
-@source "../../**/*.html";
+/* Content sources: scripts/build.mjs adds `@source "<project>/ ** / *.html"` to a
+   generated entry file, because the project directory is not known from here
+   (this skill may live outside the site it styles). Same for every page under it. */
 
 /* ---------------------------------------------------------- base */
 @layer base {

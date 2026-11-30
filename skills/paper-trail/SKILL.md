@@ -210,7 +210,10 @@ bash <skill-dir>/scripts/setup.sh          # PAPER_HTML=/your/site to override .
 Picks `bun` or `npm`, then produces `style.css`, `vendor/traj3d.js`, `vendor/katex/`, copies
 `runtime/{app,widgets,math}.js` into `assets/`, and **seeds** `html/style-guide.html` if the
 project does not have one yet (never overwrites: after the first run that file belongs to the
-project). `package.json` lists the deps (tailwind v4 + cli, three, katex, esbuild). Run it after
+project). The output root is `$PAPER_HTML`, defaulting to `<where you invoked it>/html` — run it
+from the project root, not from inside the skill. Tailwind's content source is injected by
+`build.mjs` (it scans `<output>/../**/*.html`, i.e. your pages), so a utility class written on a
+page is only emitted after the next build. `package.json` lists the deps (tailwind v4 + cli, three, katex, esbuild). Run it after
 editing `src/`, `runtime/`, or bumping a dependency — and never hand-edit `assets/*.js`, the next
 build replaces it.
 
