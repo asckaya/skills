@@ -12,9 +12,13 @@
 
   // 1) horizontal overflow
   const vw = window.innerWidth;
+  // only the SVG root can overflow the page: its children are clipped by it. KaTeX draws
+  // \\underbrace / stretchy delimiters as a path with a 400000-unit viewBox, which reports a
+  // bogus bounding box and would flag every page that uses one.
   const wide = [...document.querySelectorAll('main *')]
+    .filter((el) => { const owner = el.closest('svg'); return !owner || owner === el; })
     .filter((el) => el.getBoundingClientRect().right > vw + 2)
-    .map((el) => el.tagName + '.' + (el.className || ''));
+    .map((el) => el.tagName + '.' + ((el.className && el.className.baseVal) || ''));
   out.noOverflowX = document.documentElement.scrollWidth <= vw + 1 && wide.length === 0;
   out._wide = wide.slice(0, 5);
 
@@ -37,8 +41,9 @@
   out.tocActive = !!on && !!document.querySelector(on.getAttribute('href'));
   out._active = on && on.textContent.trim();
 
-  // 5) widgets, if present
-  const widgets = [...document.querySelectorAll('cps-budget,cps-noise,cps-traj,ui-tabs')];
+  // 5) widgets, if present — any custom element (hyphenated tag name), not a hard-coded list,
+  //    otherwise a page whose only widget is a new one passes this check vacuously
+  const widgets = [...document.body.querySelectorAll('*')].filter((el) => el.localName.includes('-'));
   out.widgets = widgets.length === 0 ? 'n/a' : widgets.every((w) => w.children.length > 0 || w.classList.contains('cps-traj'));
   out._widgets = widgets.map((w) => w.tagName.toLowerCase() + ':' + (w.children.length > 0));
 
