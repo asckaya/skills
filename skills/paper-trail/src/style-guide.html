@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组件与排版规范 · paper-html</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+</head>
+<body>
+<div id="prog"></div>
+<div class="wrap">
+<nav class="toc">
+  <div class="grp">规范</div>
+  <a href="#t1">1　层级与字号</a>
+  <a href="#t2">2　正文与强调</a>
+  <a href="#t3">3　旁注块（无框）</a>
+  <a href="#t4">4　引用原文</a>
+  <a href="#t5">5　公式</a>
+  <a href="#t6">6　表格</a>
+  <a href="#t7">7　图</a>
+  <a href="#t8">8　KPI 与标签</a>
+  <a href="#t9">9　交互组件</a>
+  <a href="#t10">10　工具类与重建</a>
+  <a href="#t11">11　禁止清单</a>
+</nav>
+
+<main>
+<header class="top">
+  <div class="kicker">Design System · 活文档</div>
+  <h1>组件与排版规范</h1>
+  <div class="zh">这个页面本身就是样式表：改 <code>assets/style.css</code> 后刷新这里，一眼看出有没有砸到别处。</div>
+</header>
+
+<h2 id="t1"><span class="sn">1</span>层级与字号</h2>
+<p class="sub">正文 16.5px / 行高 1.9，长文优先可读性；标题用 <code>.sn</code> 放编号、<code>.pg</code> 放出处页。</p>
+<h2><span class="sn">2</span>这是 h2<span class="pg">p.12</span></h2>
+<p class="sub">h2 后面的 .sub 用一句话说明本节要回答什么。</p>
+<h3><span class="sn">2.1</span>这是 h3</h3>
+<h4>这是 h4</h4>
+
+<h2 id="t2"><span class="sn">2</span>正文与强调</h2>
+<p>普通段落。中文里保留英文术语（<b>Flow Matching</b>、<b>rectified flow</b>、<b>reward hacking</b>）比硬译更准确，首次出现给一次中文解释即可。</p>
+<p><b>加粗用于结论</b>，<code>code</code> 用于标识符，<a href="#t1">链接</a>默认蓝色，<span class="dim">.dim 用于次要信息</span>，<mark>mark 用于高亮关键数字</mark>。</p>
+<p class="small">.small 用于补充说明、图注、脚注式内容。</p>
+
+<h2 id="t3"><span class="sn">3</span>旁注块（无框）</h2>
+<p class="sub">刻意<b>不用</b>「圆角框 + 左侧竖色条」：容器感太强，长文里显脏。改用彩色上细线 + kicker。</p>
+
+<div class="note">
+<span class="ttl">Note · 用来补一个前提</span>
+<p>正文里塞不进、但读者需要知道的背景。上细线是蓝色。</p>
+</div>
+
+<div class="det">
+<span class="ttl">Detail · 推导细节</span>
+<p>值得展开的推导、验算，或者"原文跳过的那一步"。绿色。</p>
+</div>
+
+<div class="warn">
+<span class="ttl">Caveat · 容易被忽略的代价</span>
+<p>反直觉的结论、隐性成本。琥珀色。</p>
+</div>
+
+<div class="crit">
+<span class="ttl">Critique · 我的质疑</span>
+<p>评审视角的质疑、论文站不住的地方。紫色。<b>每篇至少要有几处。</b></p>
+</div>
+
+<div class="takeaway"><span class="k">Takeaway</span><span>章节小结：一句话收束本节，放在章末。</span></div>
+
+<h2 id="t4"><span class="sn">4</span>引用原文</h2>
+<p class="sub">技术断言宁可短引原文，也不要意译走形——中文解释放在引用之外。</p>
+<div class="quote">
+<span class="ttl">§4.4 原文</span>
+<p>"Flow-SDE is a first-order Taylor approximation of Flow-CPWS in the limit of <span class="tex">\sigma_t\sqrt{\Delta t} \ll t-\Delta t</span>."</p>
+</div>
+<p>紧接着用自己的话说它意味着什么：误差只在"步数极多且远离 t=0"时才能忽略。</p>
+
+<h2 id="t5"><span class="sn">5</span>公式</h2>
+<p class="sub">公式一律写 LaTeX，由本地打包的 KaTeX 渲染（<code>assets/vendor/katex/</code>，无 CDN）。行内用 <code>.tex</code>，块级加 <code>data-display="1"</code>。</p>
+
+<div class="eqb"><span class="eqno">(1)</span><span class="tex" data-display="1">x_{t-\Delta t} = [1-(t-\Delta t)]\,\hat{x}_0 + (t-\Delta t)\cos\!\left(\frac{\eta\pi}{2}\right)\hat{x}_1 + (t-\Delta t)\sin\!\left(\frac{\eta\pi}{2}\right)\varepsilon</span></div>
+
+<p>多行推导用 <code>aligned</code>，等号对齐：</p>
+<div class="eqb"><span class="eqno">(2)</span><span class="tex" data-display="1">\begin{aligned}
+\sigma_{\text{total}}^2 &amp;= \left(A - \frac{s^2\Delta t}{2t}\right)^2 + s^2\Delta t \\
+&amp;= A^2 + \frac{(s\Delta t)^2}{t} + \left(\frac{s^2\Delta t}{2t}\right)^2 \;\ge\; A^2
+\end{aligned}</span></div>
+
+<p>行内公式：<span class="tex">\hat{x}_1 = x_t + (1-t)\hat{v}</span>。</p>
+<p class="small">范数写 <code>||x||</code>（ASCII 双竖线）。<b>不要</b>用 U+2016 那个"双竖线"字符——多数中文字体没有它的字形，会回退成 ≡（三条横线）。<code>&amp;</code> 与 <code>&lt;</code> 在 <code>.tex</code> 里要写成实体，KaTeX 看到的是解码后的文本。</p>
+
+<h2 id="t6"><span class="sn">6</span>表格</h2>
+<p class="sub">每张表必须有来源行（<code>.tbl-cap</code>）；数字列右对齐；最好/最差行用 <code>.best</code> / <code>tr.wrow</code>。</p>
+<div class="tw">
+<table>
+<thead><tr><th style="text-align:left">方法</th><th class="num">η</th><th class="num">N=16</th><th class="num">N=4</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left">Baseline</td><td class="num">0.9</td><td class="num">+2.3%</td><td class="num">+81%</td></tr>
+<tr class="wrow"><td style="text-align:left">最差配置（标红）</td><td class="num">0.9</td><td class="num">—</td><td class="num">0.605</td></tr>
+<tr><td style="text-align:left">Ours</td><td class="num">0.7</td><td class="num best">0.0%</td><td class="num best">0.0%</td></tr>
+</tbody>
+</table>
+</div>
+<p class="tbl-cap"><span class="src own">本文推算</span>按上文式 (1) 直接代入。论文原文数字请标 <span class="src">Table 2</span> 之类。表格里的数字没有来源，读者就无法核对——这是 QA 的 E9 检查项。</p>
+
+<h2 id="t7"><span class="sn">7</span>图</h2>
+<p class="sub">优先用论文原图（PDF → PNG），自绘图必须标「本页绘制」。并排两张用 <code>.fig2</code>。真实页面写 <code>&lt;img src="figs/figNN_slug.jpg"&gt;</code>，点击由 <code>app.js</code> 放大。</p>
+<div class="fig2">
+<figure>
+  <svg viewBox="0 0 400 220" width="100%" style="display:block;background:#f3f5f8">
+    <rect x="24" y="24" width="150" height="90" fill="#dde3ec"/>
+    <rect x="226" y="24" width="150" height="90" fill="#dde3ec"/>
+    <path d="M24 188 L374 188" stroke="#9aa1ab"/>
+    <path d="M60 170 L120 120 L180 140 L240 96 L300 110 L360 70" fill="none" stroke="#1b4b7f" stroke-width="2.4"/>
+  </svg>
+  <figcaption><span class="src">本页绘制</span>这里是占位图：换成论文原图时，图注写"看点"而不是复述标题。</figcaption>
+</figure>
+<figure>
+  <svg viewBox="0 0 400 220" width="100%" style="display:block;background:#f3f5f8">
+    <rect x="40" y="150" width="40" height="60" fill="#1b4b7f" opacity=".85"/>
+    <rect x="100" y="110" width="40" height="100" fill="#1b4b7f" opacity=".85"/>
+    <rect x="160" y="70" width="40" height="140" fill="#1b4b7f" opacity=".85"/>
+    <rect x="220" y="120" width="40" height="90" fill="#1b4b7f" opacity=".85"/>
+    <rect x="280" y="160" width="40" height="50" fill="#1b4b7f" opacity=".85"/>
+    <path d="M40 210 L360 210" stroke="#9aa1ab"/>
+  </svg>
+  <figcaption><span class="src">本页绘制</span>并排两张用 <code>.fig2</code>；每张图的 caption 必须带来源标记。</figcaption>
+</figure>
+</div>
+
+<h2 id="t8"><span class="sn">8</span>KPI 与标签</h2>
+<div class="kpis">
+  <div class="kpi r"><div class="v">81<small>%</small></div><div class="k">相对误差（本文推算）</div></div>
+  <div class="kpi acc"><div class="v">24.25</div><div class="k">终值指标</div></div>
+  <div class="kpi g"><div class="v">~10<small> 行</small></div><div class="k">复现代码量</div></div>
+</div>
+<p>标签：<span class="tag b">精读</span> <span class="tag g">核心</span> <span class="tag y">深挖</span> <span class="tag r">坑</span> <span class="tag p">批判</span> <span class="tag n">跳过</span></p>
+
+<h2 id="t9"><span class="sn">9</span>交互组件</h2>
+<p class="sub">Custom Elements，<b>经典脚本</b>加载（<code>&lt;script defer&gt;</code>，不是 <code>type="module"</code>——<code>file://</code> 下模块会被 CORS 拦掉）。运行时零网络；three.js 懒加载且已本地打包。JS 关掉时页面其余部分照常可读。</p>
+
+<cps-budget eta="0.7"></cps-budget>
+<cps-noise n="4" eta="0.9" mode="dance"></cps-noise>
+
+<ui-tabs>
+  <section data-tab="A">每个 widget 只解决一个理解瓶颈；旁边配一行 <code>.small</code> 说明"拖什么、看哪里"。</section>
+  <section data-tab="B">新组件先写进 <code>runtime/widgets.js</code>，再回本页加一段活样例。</section>
+</ui-tabs>
+
+<cps-traj height="400"></cps-traj>
+
+<lg-sweep></lg-sweep>
+
+<lg-curriculum></lg-curriculum>
+
+<h2 id="t10"><span class="sn">10</span>工具类与重建</h2>
+<p class="sub">样式表只有一份：<code>src/style.css</code>（Tailwind v4）→ <code>scripts/build.mjs</code> → <code>assets/style.css</code>。页面上<b>不要</b>再写 <code>&lt;style&gt;</code>，也不要手改 <code>assets/style.css</code>（下次构建就没了）。</p>
+
+<div class="warn"><span class="ttl">Caveat · 工具类是"编译期快照"</span>
+<p>Tailwind 只把<b>构建时扫得到</b>的类名写进产物。你在页面里新写一个 <code>md:grid-cols-3</code> 而没有重新构建，它会<b>静默失效</b>——不报错、不警告，只是没生效。所以本节不放工具类示例：示例本身在没重建的仓库里就是坏的。</p>
+</div>
+
+<p>改完样式后：<code>bash .agents/skills/&lt;skill-dir&gt;/scripts/setup.sh</code>（内部就是 <code>node scripts/build.mjs</code>），然后刷新本页确认组件没被砸坏。构建还会顺带把 <code>runtime/{app,widgets,math}.js</code> 拷进 <code>assets/</code>——<b>手改 <code>assets/widgets.js</code> 等于白改</b>。</p>
+
+<h2 id="t11"><span class="sn">11</span>禁止清单</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:230px">不要</th><th>为什么</th><th>改成</th></tr></thead>
+<tbody>
+<tr><td><b>框 + 左竖色条</b>的 callout</td><td>卡片语言入侵长文，视觉噪音大</td><td>彩色上细线 + kicker（第 3 节）</td></tr>
+<tr><td>手写 HTML 上下标做公式</td><td>变量会排成直立体，分数被压扁</td><td><code>.tex</code> 写 LaTeX，KaTeX 渲染（第 5 节）</td></tr>
+<tr><td>U+2016（双竖线字符）</td><td>字体缺字形，回退成 ≡</td><td>ASCII <code>||</code></td></tr>
+<tr><td><code>scrollIntoView</code> 做目录高亮</td><td>会连带滚动页面，滚轮"弹回"</td><td>只改 <code>nav.scrollTop</code>（<code>app.js</code> 已实现）</td></tr>
+<tr><td>整段意译英文术语</td><td>"系数保持采样"不如 Coefficients-Preserving 精确</td><td>英文术语 + 首次一次中文解释</td></tr>
+<tr><td>无来源的数字</td><td>读者无法核对</td><td><span class="src">Table 3</span> 或 <span class="src own">本文推算</span></td></tr>
+<tr><td><code>&lt;script type="module"&gt;</code></td><td><code>file://</code> 下被 CORS 拦掉，widget 直接死</td><td>经典脚本 + IIFE 打包</td></tr>
+</tbody>
+</table>
+</div>
+<p class="tbl-cap">清单本身没有数字，来源是本 skill 的 <code>SKILL.md</code> 与踩坑记录；<span class="src own">本文整理</span></p>
+
+<footer>
+<p>本页是活文档：新增组件时先在这里加一段，再回正文使用。自检：<code>python3 .agents/skills/&lt;skill-dir&gt;/scripts/qa_static.py html/style-guide.html</code>。</p>
+</footer>
+</main>
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/math.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/widgets.js"></script>
+</body>
+</html>

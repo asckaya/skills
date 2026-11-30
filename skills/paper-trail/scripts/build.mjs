@@ -38,4 +38,12 @@ for (const f of ['app.js', 'widgets.js', 'math.js']) {
   if (existsSync(src)) cpSync(src, join(assets, f));
 }
 
+// 5) style guide: seed it once, never overwrite a hand-edited copy
+//    (it is a living document — the project owns it after the first build)
+const guide = join(out, 'style-guide.html');
+if (!existsSync(guide)) {
+  cpSync(join(skill, 'src/style-guide.html'), guide);
+  console.log('> seeded', guide);
+}
+
 console.log('done ->', assets);

@@ -27,7 +27,7 @@ html/
   assets/math.js          KaTeX renderer for .tex spans
   assets/vendor/traj3d.js three.js bundle, lazy-loaded on click
   assets/vendor/katex/    KaTeX runtime + fonts (vendored by setup.sh)
-  style-guide.html        style guide
+  style-guide.html        living style guide (seeded by build.mjs on first run, then yours)
   (sources live in this skill: src/, runtime/)
   <slug>/index.html       one paper, one page
   <slug>/figs/*.png       figures lifted from the paper
@@ -207,9 +207,12 @@ Generated assets live in `html/assets/`; sources live in this skill.
 bash <skill-dir>/scripts/setup.sh          # PAPER_HTML=/your/site to override ./html
 ```
 
-Picks `bun` or `npm`, then produces `style.css`, `vendor/traj3d.js`, `vendor/katex/`.
-`package.json` lists the deps (tailwind v4 + cli, three, katex, esbuild). Run it only after
-editing `src/style.css`, `src/traj3d.js`, or bumping a dependency.
+Picks `bun` or `npm`, then produces `style.css`, `vendor/traj3d.js`, `vendor/katex/`, copies
+`runtime/{app,widgets,math}.js` into `assets/`, and **seeds** `html/style-guide.html` if the
+project does not have one yet (never overwrites: after the first run that file belongs to the
+project). `package.json` lists the deps (tailwind v4 + cli, three, katex, esbuild). Run it after
+editing `src/`, `runtime/`, or bumping a dependency — and never hand-edit `assets/*.js`, the next
+build replaces it.
 
 ## 8. Portability
 
