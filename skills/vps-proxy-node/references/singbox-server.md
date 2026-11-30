@@ -4,8 +4,7 @@
 
 ## 1. 安装
 
-Arch：`pacman -S sing-box jq qrencode`（`xxd` 来自 `vim-common`，REALITY 公钥脚本要用）。
-Debian/Ubuntu：官方源或 `sing-box` 官方安装脚本；`apt install jq qrencode xxd`。
+用**你发行版**的包管理器装齐四件：`sing-box jq qrencode xxd`（`xxd` 的包名各发行版不一，常被并进 `vim-common` 之类的包里；仓库里没有 sing-box 就用官方安装脚本）。任何发行版都一样，只是包名略有差异。
 
 ```bash
 sing-box version
@@ -136,7 +135,7 @@ jq -r '.log' /etc/sing-box/config.json    # level / timestamp
 ```bash
 # 升级前
 cp -a /etc/sing-box /etc/sing-box.bak-$(date +%s)   # 配置+证书
-pacman -Syu      # 或 apt upgrade
+<发行版升级命令>   # 例：apt upgrade / pacman -Syu / dnf upgrade
 sing-box check -c /etc/sing-box/config.json && systemctl restart sing-box
 ```
 

@@ -27,9 +27,9 @@ modinfo tcp_bbr3 2>/dev/null && echo "内核带 tcp_bbr3" || echo "无 bbr3，�
 - **没有 bbr3 就设 `bbr`**：相比默认 `cubic` 已有明显提升，不值得为 bbr3 换系统。
 - **`bbr` 是主线内核自带**（4.9+），设完重启或 `sysctl -w` 即时生效。
 
-### BBRv3 双模块抢名（仅当内核自带 `tcp_bbr3.ko`，如 CachyOS）
+### BBRv3 双模块抢名（仅当内核自带 `tcp_bbr3.ko`）
 
-某些发行版内核同时提供 `tcp_bbr.ko`（v1）与 `tcp_bbr3.ko`（v3），**两者都注册成 `"bbr"` 这个名字**，直接 `modprobe tcp_bbr3` 会 `Invalid argument`。正确姿势是「早点加载 v3 + 黑名单 v1」：
+个别自带优化内核的发行版（CachyOS 是已知例子——不代表你也会遇到）会同时提供 `tcp_bbr.ko`（v1）与 `tcp_bbr3.ko`（v3），**两者都注册成 `"bbr"` 这个名字**，直接 `modprobe tcp_bbr3` 会 `Invalid argument`。正确姿势是「早点加载 v3 + 黑名单 v1」：
 
 ```bash
 # /etc/modules-load.d/proxy-bbr3.conf
@@ -172,4 +172,4 @@ ethtool -k <网卡> | grep -E "udp-(gro|segmentation)"
 ss -s                     # 连接/内存总览
 ```
 
-对称性检查：**多台机器用同一套 tuning**（否则「这台快那台慢」会被误判成线路问题）。比对时把「有人刻意设过」和「内核/发行版默认」区分开 —— 看到 A 机 `tcp_tw_reuse=2`、B 机 `=1` 这类差异，先溯源：`grep -rn <参数名> /etc/sysctl.d/ /usr/lib/sysctl.d/ /usr/local/lib/sysctl.d/`；多数是发行版默认（如 CachyOS 的 `vm.swappiness=100` 是配 zram 的有意设计，别照抄别人的 10），不是刻意设计，但要知道它从哪来。
+对称性检查：**多台机器用同一套 tuning**（否则「这台快那台慢」会被误判成线路问题）。比对时把「有人刻意设过」和「内核/发行版默认」区分开 —— 看到 A 机 `tcp_tw_reuse=2`、B 机 `=1` 这类差异，先溯源：`grep -rn <参数名> /etc/sysctl.d/ /usr/lib/sysctl.d/ /usr/local/lib/sysctl.d/`；多数是发行版默认（有的发行版默认配 zram，`vm.swappiness` 就会比常见的 10 高很多，属有意设计，别照抄别人的 10），不是刻意设计，但要知道它从哪来。

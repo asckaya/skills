@@ -43,7 +43,7 @@ ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no root@<IP>
 
 - **只改了配置没验证**：sshd 可能因语法错没起来，当前会话还活着，你以为改好了 —— 一断就再见。判据：`systemctl status sshd` 是 running，且新窗口能登。
 - **`sshd_config.d` 目录不存在**：写文件会静默失败（`cat >` 报错但被忽略），配置根本没生效。先 `mkdir -p`，写完 `sshd -T | grep -E 'passwordauth|permitrootlogin'` 核对**生效值**。
-- **include 顺序**：检查主配置确实包含 `Include /etc/ssh/sshd_config.d/*.conf`，且位置在默认值之后（多数发行版默认如此，Arch/Debian 近年都已内置）。
+- **include 顺序**：检查主配置确实包含 `Include /etc/ssh/sshd_config.d/*.conf`，且位置在默认值之后（主流发行版近年都已内置；不确定就看 `sshd -T` 的生效值）。
 - **`authorized_keys` 权限**：`700` 目录 + `600` 文件，属主 root。`.ssh` 权限过宽会被拒绝使用（日志里看不到明显错误）。
 - **不要改 sshd 端口当「安全措施」**：换端口带来的是日志噪音和自锁风险，真正的门槛是 key-only + 禁用密码。
 - **`ssh-keygen -R <IP>`**：重装系统后 host key 变了，客户端拒连的第一原因是 known_hosts 冲突，不是服务没起来。

@@ -75,7 +75,7 @@ esac
 
 - 主流两条路：Debian/Ubuntu 系（稳、包旧）与 Arch 系（包新、可选带优化内核）。都能跑 sing-box；按团队熟悉度和「机器是否长期无人值守」选。
 - **只跑容器 / 极少维护的机器**：选 LTS 类发行版 + 官方源；追新内核的收益（BBRv3、新文件系统）对代理节点有限。
-- **想要 BBRv3**：只有某些发行版内核自带 `tcp_bbr3.ko`（如 CachyOS）。先确认：
+- **想要 BBRv3**：只有个别自带优化内核的发行版提供 `tcp_bbr3.ko`（CachyOS 是已知例子，不代表普遍情况）。先确认：
 
 ```bash
 modinfo tcp_bbr3 >/dev/null 2>&1 && echo "有 tcp_bbr3" || echo "没有，用发行版默认 BBR"
@@ -83,7 +83,7 @@ modinfo tcp_bbr3 >/dev/null 2>&1 && echo "有 tcp_bbr3" || echo "没有，用发
 
   没有就用默认 BBR —— 相比 cubic 已有明显提升，不值得为 BBRv3 换系统。有的话，注意双模块抢名问题（见 `tuning.md`）。
 - **AVX2 与优化仓库**：有 AVX2 可以开 `-v3` 优化仓库（编译/解压/加密类操作更快）；没有就只能默认包。这一条要在买机器之前想清楚，因为指令集是买定离手的。
-- 无论哪种发行版，先确认包管理器里有：`sing-box jq qrencode xxd`（Arch 是 `pacman -S`，Debian 系是 `apt install`，`qrencode`/`xxd` 可能来自 `qrencode`/`vim-common`）。
+- 无论哪种发行版，都用**你发行版的包管理器**装齐：`sing-box jq qrencode xxd`（仓库里没有 sing-box 就用官方安装脚本；`xxd` 常被打进 `vim-common` 之类的包，包名各发行版不一）。
 
 ## 6. 新机器最小交付清单
 

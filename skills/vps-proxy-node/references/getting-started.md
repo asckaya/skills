@@ -20,7 +20,7 @@ scripts/capture-machine-params.sh | tee /dev/tty > /tmp/machine-params.txt
 ```
 
 至少要有：公网 IP、网卡名、网关、网关 MAC、IPv6 地址、v6 网关、DNS。
-如果网关/网关 MAC 输出是 `-`：Debian/Ubuntu 装 `iproute2` 与 `net-tools`，Arch 装 `iproute2`。
+如果网关/网关 MAC 输出是 `-`：用你发行版的包管理器补装 `iproute2`（`ip` 命令的来源；很旧的机器可能还需要 `net-tools`）。
 
 ## T+3 SSH 加固（3 分钟）
 
@@ -29,10 +29,10 @@ scripts/capture-machine-params.sh | tee /dev/tty > /tmp/machine-params.txt
 ## T+6 装 sing-box（5 分钟）
 
 ```bash
-# Arch
-pacman -S sing-box jq qrencode vim-common
-# Debian/Ubuntu：按官方文档加源后
-apt install sing-box jq qrencode xxd
+# 装齐四件：sing-box jq qrencode xxd（用你发行版的包管理器）
+# 例：Arch 系 pacman -S sing-box jq qrencode vim-common
+#     Debian/Ubuntu 按官方文档加源后 apt install sing-box jq qrencode xxd
+# 仓库里没有 sing-box → 用官方安装脚本
 
 systemctl enable --now sing-box   # 先确认服务能起（用自带默认配置或空配置）
 sing-box version
