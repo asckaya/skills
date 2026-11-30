@@ -316,3 +316,261 @@ class CpsTraj extends HTMLElement {
   }
 }
 customElements.define('cps-traj', CpsTraj);
+
+
+/* =========================================================
+   5. <lg-sweep>  参数扫描热力图（示例：legged_gym 2109.11978 的 Batch × 机器人数）
+   数据 = 论文 Fig. 4a / 4b 的目视读数（页面里已标明来源），换论文只改下面三个常量；
+   不是精确原始日志；用途是让人看见"斜带"与"断崖"的形状。
+   ========================================================= */
+const LG_ROBOTS = [128, 256, 512, 1024, 2048, 4096, 8192, 16384];
+const LG_BATCH = [49152, 98304, 196608];
+const LG_REWARD = [
+  [8.6, 9.9, 10.2, 10.1, 9.4, 5.6, 0.9, 0.2],
+  [9.8, 12.2, 15.2, 14.7, 15.1, 12.9, 9.3, 2.6],
+  [11.1, 14.5, 16.0, 16.0, 16.9, 16.4, 14.2, 13.7],
+];
+const LG_TIME = [
+  [180, 66, 33, 21, 13, 9, 6.5, 7],
+  [252, 126, 70, 45, 26, 18, 14, 13],
+  [492, 258, 156, 84, 55, 39, 29, 24],
+];
+
+const lgRamp = (t) => {
+  t = clamp(t, 0, 1);
+  const h = 6 + 134 * t, s = 58, l = 95 - 48 * t;
+  return { bg: `hsl(${h.toFixed(0)} ${s}% ${l.toFixed(0)}%)`, fg: l < 62 ? '#fff' : '#242a31' };
+};
+const lgMin = (m) => (m < 60 ? `${Math.round(m)}m` : `${(m / 60).toFixed(1)}h`);
+
+class LgSweep extends HTMLElement {
+  connectedCallback() {
+    if (this._built) return;
+    this._built = true;
+    this.classList.add('widget');
+    this.metric = 'reward';
+    this.sel = { b: 1, i: 5 };   // 论文默认：98304 × 4096
+
+    this.innerHTML = `
+      <div class="w-head">
+        <span class="w-title">并行规模扫描：Batch × 机器人数</span>
+        <span class="w-hint">点格子看 horizon · 切换三种量纲</span>
+      </div>
+      <div class="w-body">
+        <div class="w-fig">
+          <div data-grid></div>
+          <div class="w-key" data-key style="margin-top:11px"></div>
+        </div>
+        <div class="w-side">
+          <div class="w-tabbar" data-tabs style="margin-bottom:12px">
+            <button type="button" data-m="reward" aria-selected="true">回报</button>
+            <button type="button" data-m="steps" aria-selected="false">每段步数</button>
+            <button type="button" data-m="time" aria-selected="false">时长</button>
+          </div>
+          <div class="w-read" data-read></div>
+        </div>
+      </div>`;
+
+    this.querySelectorAll('[data-m]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.metric = btn.dataset.m;
+        this.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-selected', String(x === btn)));
+        this._draw();
+      });
+    });
+    this._draw();
+  }
+
+  _cell(b, i) {
+    const n = LG_ROBOTS[i], B = LG_BATCH[b], steps = B / n;
+    const r = LG_REWARD[b][i], mins = LG_TIME[b][i];
+    if (this.metric === 'reward') {
+      const c = lgRamp(r / 17.6);
+      return { txt: r.toFixed(1), bg: c.bg, fg: c.fg };
+    }
+    if (this.metric === 'steps') {
+      const c = lgRamp(steps / 130);
+      return { txt: String(steps), bg: c.bg, fg: c.fg };
+    }
+    const c = lgRamp(1 - Math.log(mins / 6.5) / Math.log(492 / 6.5));
+    return { txt: lgMin(mins), bg: c.bg, fg: c.fg };
+  }
+
+  _draw() {
+    const grid = this.querySelector('[data-grid]');
+    const head = [`<div></div>`].concat(
+      LG_ROBOTS.map((n) => `<div style="text-align:center;font-size:10.4px;color:#8b93a0;font-family:var(--font-mono);padding-bottom:2px">${n}</div>`)
+    ).join('');
+    let body = '';
+    LG_BATCH.forEach((B, b) => {
+      body += `<div style="display:flex;align-items:center;justify-content:flex-end;padding-right:7px;font-size:10.4px;color:#8b93a0;font-family:var(--font-mono)">${(B / 1024).toFixed(1)}k</div>`;
+      LG_ROBOTS.forEach((n, i) => {
+        const c = this._cell(b, i);
+        const on = this.sel.b === b && this.sel.i === i;
+        body += `<button type="button" data-b="${b}" data-i="${i}" title="B=${B} · ${n} robots"
+          style="cursor:pointer;border:1px solid ${on ? '#1b4b7f' : 'rgba(0,0,0,.06)'};box-shadow:${on ? '0 0 0 2px #1b4b7f inset' : 'none'};
+                 background:${c.bg};color:${c.fg};font:inherit;font-family:var(--font-mono);font-size:12px;font-weight:600;
+                 padding:9px 0;border-radius:2px;line-height:1">${c.txt}</button>`;
+      });
+    });
+    grid.innerHTML = `<div style="display:grid;grid-template-columns:46px repeat(8,minmax(0,1fr));gap:3px">${head}${body}</div>`;
+
+    grid.querySelectorAll('button[data-b]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.sel = { b: +el.dataset.b, i: +el.dataset.i };
+        this._draw();
+      });
+    });
+
+    const key = this.querySelector('[data-key]');
+    const legend = {
+      reward: [[0.07, '0'], [0.32, '5.6'], [0.57, '10'], [0.96, '17']],
+      steps: [[0.05, '6 步'], [0.19, '24 步'], [0.37, '48 步'], [0.74, '96 步']],
+      time: [[1, '7 min'], [0.62, '39 min'], [0.35, '2 h'], [0.03, '8 h']],
+    }[this.metric];
+    key.innerHTML = '<span style="color:#9aa1ab">' + (this.metric === 'time' ? '快' : '低') + '</span>' +
+      legend.map(([t, lab]) => `<span><i style="background:${lgRamp(t).bg};border:1px solid rgba(0,0,0,.08)"></i>${lab}</span>`).join('') +
+      `<span style="color:#9aa1ab">${this.metric === 'time' ? '慢' : '高'}</span>`;
+
+    const { b, i } = this.sel;
+    const n = LG_ROBOTS[i], B = LG_BATCH[b], steps = B / n, horizon = steps * 0.02;
+    let verdict, cls;
+    if (steps >= 48) { verdict = '视野充足（≥0.96 s），性能由总样本量决定'; cls = 'good'; }
+    else if (steps >= 25) { verdict = '刚过论文的 25 步经验线'; cls = 'good'; }
+    else if (steps >= 20) { verdict = '正好卡在“少于 25 步”的边界——部署配置就是 24 步'; cls = ''; }
+    else if (steps >= 12) { verdict = '明显低于下限，回报开始掉'; cls = 'bad'; }
+    else { verdict = '视野塌缩：GAE 看不到因果链，断崖'; cls = 'bad'; }
+    this.querySelector('[data-read]').innerHTML = `
+      n_robots = <b>${n}</b> · B = <b>${B.toLocaleString('en-US')}</b><br>
+      n_steps = B / n_robots = <b>${steps}</b><br>
+      时间视野 = ${steps} × 0.02 s = <b>${horizon.toFixed(2)} s</b><br>
+      最终回报 <b>${LG_REWARD[b][i].toFixed(1)}</b>（1M batch 基线 17.6）<br>
+      训练 1500 次更新 ≈ <b>${lgMin(LG_TIME[b][i])}</b><br>
+      <span class="${cls}">${verdict}</span>`;
+  }
+}
+customElements.define('lg-sweep', LgSweep);
+
+/* =========================================================
+   6. <lg-curriculum>  课程规则的定态分布模拟
+   规则抄自论文 §2.2.3：过关升级 / 位移不足一半降级 / 满级随机回落。
+   机器人能力 c_i 固定（能力是机器人的属性），难度 d(L) = (L+1)/(Lmax+2)，留出 Lmax+1 这一档让"满级可过"不等于"恰好卡在边界"。
+   ========================================================= */
+const LGC_N = 4000, LGC_MAX = 8;
+
+class LgCurriculum extends HTMLElement {
+  connectedCallback() {
+    if (this._built) return;
+    this._built = true;
+    this.classList.add('widget');
+    this.cap = 0.55;
+    this.rounds = 60;
+
+    this.innerHTML = `
+      <div class="w-head">
+        <span class="w-title">课程规则跑一遍：机器人会停在哪一级</span>
+        <span class="w-hint">按论文三条规则迭代，无参数可调</span>
+      </div>
+      <div class="w-body">
+        <div class="w-fig"><div data-svg></div></div>
+        <div class="w-side">
+          <div class="w-ctrl">
+            <label style="white-space:nowrap">能力 μ</label>
+            <input data-cap type="range" min="0.1" max="1" step="0.05" value="0.55">
+            <span class="val" data-v>0.55</span>
+          </div>
+          <div class="w-ctrl">
+            <label>轮数</label>
+            <select data-r>
+              <option value="20">20</option>
+              <option value="60" selected>60</option>
+              <option value="150">150</option>
+            </select>
+          </div>
+          <div class="w-read" data-read></div>
+        </div>
+      </div>`;
+
+    this.querySelector('[data-cap]').addEventListener('input', (e) => {
+      this.cap = +e.target.value;
+      this.querySelector('[data-v]').textContent = this.cap.toFixed(2);
+      this._run();
+    });
+    this.querySelector('[data-r]').addEventListener('change', (e) => { this.rounds = +e.target.value; this._run(); });
+    this._run();
+  }
+
+  _run() {
+    // 固定序列的伪随机（同一 μ 每次结果相同，便于对照）。mulberry32：
+    // 必须用 Math.imul 的 32 位乘法，普通浮点乘 1103515245 会丢失低位、让 modulo 9 严重偏斜
+    let a = 12345;
+    const rnd = () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const gauss = () => { let u = 0; for (let k = 0; k < 3; k++) u += rnd(); return (u - 1.5) * 1.4142; };
+
+    const c = new Float32Array(LGC_N);
+    for (let k = 0; k < LGC_N; k++) c[k] = clamp(this.cap + 0.07 * gauss(), 0.02, 1);
+    const lv = new Uint8Array(LGC_N);
+
+    for (let r = 0; r < this.rounds; r++) {
+      for (let k = 0; k < LGC_N; k++) {
+        const d = (lv[k] + 1) / (LGC_MAX + 2);
+        if (c[k] > d) {
+          lv[k] = lv[k] >= LGC_MAX ? Math.floor(rnd() * (LGC_MAX + 1)) : lv[k] + 1;
+        } else if (c[k] < 0.5 * d && lv[k] > 0) {
+          lv[k] -= 1;
+        }
+      }
+    }
+
+    const hist = new Array(LGC_MAX + 1).fill(0);
+    for (let k = 0; k < LGC_N; k++) hist[lv[k]]++;
+    const share = hist.map((v) => (v / LGC_N) * 100);
+    const mean = hist.reduce((a, v, L) => a + v * L, 0) / LGC_N;
+    const ymax = Math.max(20, Math.ceil((Math.max(...share) * 1.12) / 10) * 10);
+
+    const L = 40, R = 686, T = 14, Bt = 158;
+    const bw = (R - L) / (LGC_MAX + 1);
+    const Y = (v) => Bt - (clamp(v, 0, ymax) / ymax) * (Bt - T);
+    const bars = share.map((v, k) => {
+      const x = L + k * bw + 7, w = bw - 14, y = Y(v);
+      const full = k === LGC_MAX;
+      const col = full ? '#0b7a4b' : '#1b4b7f';
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(Bt - y).toFixed(1)}" fill="${col}" opacity="${v > 0 ? 0.82 : 0.12}" rx="1"/>
+              <text x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#8b93a0">${v < 0.4 ? '' : v.toFixed(0)}</text>
+              <text x="${(x + w / 2).toFixed(1)}" y="${Bt + 15}" text-anchor="middle" font-size="10.4" fill="#8b93a0" font-family="var(--font-mono)">${k}</text>`;
+    }).join('');
+    const grid = [0, 0.5, 1].map((f) => {
+      const v = ymax * f;
+      return `<line x1="${L}" y1="${Y(v)}" x2="${R}" y2="${Y(v)}" stroke="#eef0f3"/>
+              <text x="${L - 8}" y="${Y(v) + 3.5}" text-anchor="end" font-size="10" fill="#9aa1ab">${v.toFixed(0)}%</text>`;
+    }).join('');
+    const uni = Y(100 / (LGC_MAX + 1));
+
+    this.querySelector('[data-svg]').innerHTML = `
+      <svg viewBox="0 0 700 200" role="img" aria-label="课程训练后各难度等级的机器人占比直方图">
+        ${grid}${bars}
+        <line x1="${L}" y1="${uni}" x2="${R}" y2="${uni}" stroke="#a8342a" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <text x="${R}" y="${(uni - 6).toFixed(1)}" text-anchor="end" font-size="10" fill="#a8342a">均匀 = 11%</text>
+        <text x="${L}" y="192" font-size="10.4" fill="#8b93a0">地形难度等级（0 = 平面，8 = 最高级）</text>
+      </svg>`;
+
+    const top = share[LGC_MAX];
+    let verdict, cls;
+    const spread = share.filter((v) => v >= 2).length;
+    if (spread === LGC_MAX + 1) { verdict = '铺满了：9 档地形都有机器人在跑 → 判据达成'; cls = 'good'; }
+    else if (mean > 6.5 && top > 7.5) { verdict = '铺满了：最高级也常驻机器人 → 判据达成'; cls = 'good'; }
+    else if (mean > 3.5) { verdict = '正在往上爬，仍然堆在中段'; cls = ''; }
+    else { verdict = '挤在最低几级：课程还没被"走穿"'; cls = 'bad'; }
+    this.querySelector('[data-read]').innerHTML = `
+      平均等级 <b>${mean.toFixed(2)}</b> / 8<br>
+      最高级占比 <b>${top.toFixed(1)}%</b>（均匀值 11.1%）<br>
+      地形覆盖 <b>${spread}</b> / 9 档（占比 ≥2%）<br>
+      <span class="${cls}">${verdict}</span>`;
+  }
+}
+customElements.define('lg-curriculum', LgCurriculum);

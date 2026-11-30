@@ -164,11 +164,20 @@ Nine blocks, in this order. Skipping one needs a reason.
 | `<cps-budget>` | noise budget split / η semantics | `<cps-budget eta="0.7">` |
 | `<cps-noise>` | ideal vs actual noise level curve | `<cps-noise n="4" eta="0.9" mode="dance">` |
 | `<ui-tabs>` | side-by-side comparison | `<ui-tabs><section data-tab="…">…</section></ui-tabs>` |
+| `<lg-sweep>` | parameter-sweep heatmap (batch × size), clickable cells, switchable metric | `<lg-sweep></lg-sweep>` |
+| `<lg-curriculum>` | rule-iteration → steady-state histogram, one slider per free parameter | `<lg-curriculum></lg-curriculum>` |
 | `<cps-traj>` | 3D trajectory sandbox (three.js, lazy) | `<cps-traj height="430">` |
 
 Rules: one widget per comprehension bottleneck; a `.small` line next to it saying what to drag
 and what to look at; page stays readable with JS disabled; new widgets go into `widgets.js`
 first, then into `style-guide.html` as a live sample.
+
+Two of the shipped widgets are meant to be **copied and re-pointed**, not used as-is:
+`<lg-sweep>` (3×8 digitised grid) and `<lg-curriculum>` (rule simulation) carry one paper's
+numbers in top-level constants. If a widget plots values digitised from a figure, say so twice —
+in a comment next to the constants and in the `<figcaption>`/`.tbl-cap` next to the render — and
+put the same digitisation tolerance (`±0.3`) there, because the reader will try to reproduce a
+number the authors never printed.
 
 ## 6. Equations: write LaTeX
 
