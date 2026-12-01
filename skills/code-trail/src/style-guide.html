@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-trail · style guide</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="prog"></div>
+
+<div class="wrap">
+<nav class="toc">
+  <div class="toc-title">Style guide</div>
+  <a href="#s0">0 · Prose</a>
+  <a href="#s1">1 · Code</a>
+  <a href="#s2">2 · Data</a>
+  <a href="#s3">3 · Sequence</a>
+</nav>
+<main>
+<header class="top">
+  <div class="kicker">code-trail · living style guide</div>
+  <h1>Components<span class="sub">Every block below is copyable. Delete what the path does not need.</span></h1>
+  <p class="lede">This file is seeded once by <code>build.mjs</code>; after that it belongs to the project.</p>
+</header>
+
+<h2 id="s0"><span class="sn">0</span>Prose<span class="pg">any file</span></h2>
+<p>Body text with <code>inline_code()</code>, a <a href="#s1">cross-reference</a>, and a claim that carries an anchor: <code>sim/sim.py:504-520</code>.</p>
+
+<div class="note"><span class="ttl">Note</span><p>Tinted aside, thin border, colored kicker. No left color bar.</p></div>
+<div class="det"><span class="ttl">Definition</span><p>Use for a term the reader meets once.</p></div>
+<div class="warn"><span class="ttl">Careful</span><p>Something that bites in production.</p></div>
+<div class="crit"><span class="ttl">Counterpoint</span><p>The design decision you would argue with.</p></div>
+<div class="takeaway"><span class="k">Takeaway</span><p>One sentence the section should leave behind.</p></div>
+
+<h2 id="s1"><span class="sn">1</span>Code<span class="pg">path.py:1-6</span></h2>
+
+<div class="codefile" data-src="demo/step.py:1-6">
+  <div class="fn"><span class="path">demo/step.py:1-6</span><span class="tag">source</span></div>
+  <div class="codebody"><pre><code data-lang="python">def step(self) -> None:
+    with wp.ScopedDevice(self.device):
+        if self.graph is not None:
+            wp.capture_launch(self.graph)
+        else:
+            mjwarp.step(self.model, self.data)
+</code></pre></div>
+</div>
+
+<div class="ann"><span class="ttl">Reading</span><ol><li>Plain text in the source; the runtime owns the colors.</li><li>The gutter starts at the number in <code>data-src</code>.</li></ol></div>
+
+<div class="codefile" data-src="demo/reset.py:10-14" data-annotated>
+  <div class="fn"><span class="path">demo/reset.py:10-14</span><span class="tag">source</span></div>
+  <div class="codebody"><pre><code data-lang="python">self._reset_mask.fill_(True)   ⟵ all envs
+if env_ids is not None:
+    self._reset_mask.fill_(False)
+    self._reset_mask[env_ids] = True
+mjwarp.reset_data(model, data, reset=mask)
+</code></pre></div>
+</div>
+
+<h2 id="s2"><span class="sn">2</span>Data<span class="pg">derived</span></h2>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">43,453</div><div class="k">lines in scope</div></div>
+  <div class="kpi acc"><div class="v">50 Hz</div><div class="k">control rate</div></div>
+  <div class="kpi"><div class="v">8</div><div class="k">managers</div></div>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th>Layer</th><th>Owns</th><th class="num">Files</th></tr></thead>
+<tbody>
+<tr><td>config</td><td>dataclasses, defaults</td><td class="num">12</td></tr>
+<tr class="wrow"><td>runtime</td><td>step, managers</td><td class="num">31</td></tr>
+</tbody>
+</table>
+</div>
+<div class="tbl-cap">Counts from <code>wc -l</code> at the pinned commit. <span class="src">repo @ commit</span></div>
+
+<ol class="steps">
+  <li>Parse the arguments.</li>
+  <li>Build the scene from the spec.</li>
+  <li>Compile once; capture the graph.</li>
+</ol>
+
+<h2 id="s3"><span class="sn">3</span>Sequence<span class="pg">demo</span></h2>
+
+<cd-pipeline>
+  <cd-stage data-name="read">Config becomes a dataclass tree.</cd-stage>
+  <cd-stage data-name="build">Entities attach into one spec.</cd-stage>
+  <cd-stage data-name="step">Graph replay replaces the call.</cd-stage>
+</cd-pipeline>
+
+<cd-steps>
+  <cd-step title="Prepare" data-src="demo/step.py:1">Resolve the device and mask.</cd-step>
+  <cd-step title="Launch" data-src="demo/step.py:3">Capture or eager.</cd-step>
+  <cd-step title="Refresh" data-src="demo/step.py:6">Derived arrays update once.</cd-step>
+</cd-steps>
+
+<footer><p>Style guide seeded by code-trail. Edit freely.</p></footer>
+</main>
+</div>
+
+<script defer src="assets/highlight.min.js"></script>
+<script defer src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "code-trail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/highlight.entry.js --bundle --minify --format=iife --target=es2020 --outfile=runtime/highlight.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "highlight.js": "11.12.0"
+  }
+}
