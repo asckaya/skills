@@ -4,8 +4,8 @@
 set -euo pipefail
 SLUG=${1:?usage: scaffold.sh <slug> "<标题>"}
 TITLE=${2:-"$SLUG"}
-ROOT=$(cd "$(dirname "$0")/../../../../" && pwd)     # repo root
-DIR="$ROOT/html/$SLUG"
+OUT="${PAPER_HTML:-$PWD/html}"                      # same contract as build.mjs / setup.sh
+DIR="$OUT/$SLUG"
 [ -e "$DIR" ] && { echo "already exists: $DIR"; exit 1; }
 mkdir -p "$DIR/figs"
 
@@ -105,7 +105,7 @@ cat > "$DIR/README.md" <<MD
 
 ## 生成方式
 
-- 源码：\`${PAPER_CACHE:-$HOME/.cache/paper-tex}/<id>/\`
+- 源码：\`${PAPER_TRAIL_HOME:-./.paper-trail/src}/<id>/\`
 - 图片：\`build_figs.sh\`（pdftoppm 160 dpi + magick 压缩）
 - 自检：\`qa_static.py\` + \`qa_browser.js\`
 MD
@@ -113,4 +113,5 @@ echo "created $DIR"
 echo "next:"
 echo "  1) put figures into $DIR/figs/"
 echo "  2) fill the content (see html/style-guide.html)"
-echo "  3) python3 .agents/skills/paper-trail/scripts/qa_static.py $DIR/index.html"
+SKILL_DIR=$(cd "$(dirname "$0")/.." && pwd)
+echo "  3) python3 ${SKILL_DIR#$PWD/}/scripts/qa_static.py $DIR/index.html"
