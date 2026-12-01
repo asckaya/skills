@@ -9,6 +9,8 @@ Production line for paper walkthrough pages in `~/paper`.
 
 Page language follows the user. This skill document, script output and code comments are English.
 
+`<js>` below is the JavaScript runtime already on the machine — `bun` or `node`. Every script is dependency-free ESM and runs on either.
+
 ## Read these three first
 
 | Path | What it is |
@@ -26,7 +28,7 @@ html/
   assets/widgets.js       interactive widgets (Custom Elements, classic script)
   assets/math.js          KaTeX renderer for .tex spans
   assets/vendor/traj3d.js three.js bundle, lazy-loaded on click
-  assets/vendor/katex/    KaTeX runtime + fonts (vendored by setup.sh)
+  assets/vendor/katex/    KaTeX runtime + fonts (copied by build.mjs)
   style-guide.html        living style guide (seeded by build.mjs on first run, then yours)
   (sources live in this skill: src/, runtime/)
   <slug>/index.html       one paper, one page
@@ -77,7 +79,7 @@ Also grab the abstract page to judge relevance before investing.
 ### Step 3 — figures come from the paper
 
 ```bash
-bash .agents/skills/paper-trail/scripts/build_figs.sh \
+<js> <skill-dir>/scripts/build_figs.mjs \
   "${PAPER_TRAIL_HOME:-./.paper-trail/src}/<id>" <out>/<slug>/figs
 ```
 
@@ -96,7 +98,7 @@ A markdown pass first makes the page faster to write, but it is not mandatory.
 ### Step 5 — scaffold the page
 
 ```bash
-bash .agents/skills/paper-trail/scripts/scaffold.sh attention_is_all_your_need "Attention Is All You Need"
+<js> <skill-dir>/scripts/scaffold.mjs attention_is_all_your_need "Attention Is All You Need"
 ```
 
 Creates `<out>/<slug>/index.html` skeleton + README stub. Fill it per §3.
@@ -104,7 +106,7 @@ Creates `<out>/<slug>/index.html` skeleton + README stub. Fill it per §3.
 ### Step 6 — QA, two gates
 
 ```bash
-python3 .agents/skills/paper-trail/scripts/qa_static.py <out>/<slug>/index.html
+<js> <skill-dir>/scripts/qa_static.mjs <out>/<slug>/index.html
 ```
 
 Static: tag balance, anchors, missing images, equation numbering, forbidden patterns,
@@ -125,7 +127,7 @@ A page is already *folder*-portable (§8). When you have to **send** one — mai
 comment — collapse it into a single file:
 
 ```bash
-node <skill-dir>/scripts/bundle.mjs <out>/<slug>/index.html
+<js> <skill-dir>/scripts/bundle.mjs <out>/<slug>/index.html
 # → <out>/<slug>/dist/<slug>.html   (default -o is dist/<folder name>.html)
 ```
 
@@ -140,7 +142,7 @@ The exit code is the gate: `0` nothing left to fetch · `1` a reference still po
 `--allow-missing` (downgrade 3 → 0), `--no-font-trim` (keep `woff`/`ttf` fallbacks).
 
 To prove a bundle really is standalone, serve an empty directory that holds only that file
-(`cd $(mktemp -d) && cp … . && python3 -m http.server`), load it and run `qa_browser.js` —
+(serve the folder with `<js> -e "…"` or any static server), load it and run `qa_browser.js` —
 nothing else may answer.
 
 **The source page stays the truth.** Fix `index.html`, re-bundle; never edit `dist/`.
@@ -230,13 +232,19 @@ Rules:
 
 ## 7. Build
 
+All scripts are plain ESM with built-in modules only — no bash, no Windows twin, no Python.
+`<js> scripts/x.mjs` means whichever runtime you already use (`bun` or `node`); the scripts
+pick the package manager themselves.
+
 Generated assets live in `html/assets/`; sources live in this skill.
 
 ```bash
-bash <skill-dir>/scripts/setup.sh          # PAPER_HTML=/your/site to override ./html
+bun install                                # or pnpm / yarn / npm — whatever you use
+<js> <skill-dir>/scripts/build.mjs         # PAPER_HTML=/your/site to override ./html
 ```
 
-Picks `bun` or `npm`, then produces `style.css`, `vendor/traj3d.js`, `vendor/katex/`, copies
+Install once; the build never calls a package manager. It produces `style.css`,
+`vendor/traj3d.js`, `vendor/katex/`, copies
 `runtime/{app,widgets,math}.js` into `assets/`, and **seeds** `html/style-guide.html` if the
 project does not have one yet (never overwrites: after the first run that file belongs to the
 project). The output root is `$PAPER_HTML`, defaulting to `<where you invoked it>/html` — run it
@@ -252,7 +260,7 @@ Two different promises travel under the word "self-contained". Keep them apart:
 
 | Level | You ship | Promise | Enforced by |
 | --- | --- | --- | --- |
-| **folder** | `html/` (`assets/` + the page dir) | relative paths only, no CDN, offline, any OS | `qa_static.py` `E11` |
+| **folder** | `html/` (`assets/` + the page dir) | relative paths only, no CDN, offline, any OS | `qa_static.mjs` `E11` |
 | **single file** | `<slug>/dist/<slug>.html` | nothing outside that `.html`; mail it, drop it anywhere | `bundle.mjs` exit code |
 
 A page is folder-portable by construction: plain static HTML, **relative paths only** — no
@@ -265,11 +273,11 @@ What each piece needs:
 | Piece | Requirement | Notes |
 | --- | --- | --- |
 | `html/*.html` + `assets/` | a browser | nothing else; JS is classic scripts, CSS is local |
-| `scripts/qa_static.py` | python3 (3.8+) | stdlib only |
-| `scripts/build_figs.sh` | bash, poppler (`pdftoppm`), ImageMagick (`magick` or `convert` 6) | Windows: run under Git Bash or WSL |
-| `scripts/scaffold.sh` | bash | Windows: Git Bash or WSL |
-| `scripts/setup.sh` | bun **or** npm + node | dev-only; produces `assets/style.css` + `vendor/*` |
-| `scripts/bundle.mjs` | node 18+ (or bun), no dependencies | optional; single-file export only |
+| `scripts/qa_static.mjs` | `<js>` (bun or node) | built-in modules only |
+| `scripts/build_figs.mjs` | poppler (`pdftoppm`), ImageMagick (`magick` or `convert`) | same command on every OS |
+| `scripts/scaffold.mjs` | node **or** bun | writes the skeleton and README |
+| `scripts/build.mjs` | once: install devDeps with bun (or pnpm / yarn / npm) | produces `assets/style.css` + `vendor/*` |
+| `scripts/bundle.mjs` | node 18+ **or** bun, no dependencies | optional; single-file export only |
 | TeX workspace | inside the project | `./.paper-trail/src` (gitignored), override with `PAPER_TRAIL_HOME` |
 
 Fonts degrade gracefully: the sans stack lists macOS, Windows and Linux CJK faces in
@@ -285,7 +293,7 @@ that order; math falls back from Latin Modern to Cambria Math / STIX / DejaVu Se
 | table highlight inverted | `.best` used on the worst row | use `tr.wrow` |
 | figure numbers drift | source order not counted | count environments, keep a map in README |
 | Tailwind wrecks prose | preflight imported | only `theme.css` + `utilities.css` |
-| `bun install` cert error | corporate CA missing from Node store | `NODE_EXTRA_CA_CERTS=~/.cache/ca/system.pem` |
+| install fails on a corporate CA | the JS store does not trust the proxy | `NODE_EXTRA_CA_CERTS=~/.cache/ca/system.pem` (works for all four managers) |
 | widgets dead over `file://` | `<script type="module">` blocked by CORS | classic script + IIFE bundle |
 | `window.TRAJ3D` undefined | `--global-name` ignored for ESM entry | assign `globalThis.TRAJ3D` in source |
 | 3D button dead after one failure | failed `<script>` node kept in DOM | remove node on error, retry button |
@@ -296,7 +304,7 @@ that order; math falls back from Latin Modern to Cambria Math / STIX / DejaVu Se
 
 ## 10. Ship checklist
 
-- [ ] `qa_static.py` reports no ERROR
+- [ ] `qa_static.mjs` reports no ERROR
 - [ ] `qa_browser.js` all green
 - [ ] every figure/table has a source; every derived number has a formula
 - [ ] equation numbers match the TeX; "see §5.2" references resolve

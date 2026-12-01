@@ -1,22 +1,24 @@
-#!/usr/bin/env bash
-# Scaffold a new topic page (needs bash; on Windows use Git Bash or WSL)
-# usage: scaffold.sh <slug> "<page title>"
-set -euo pipefail
-SLUG=${1:?usage: scaffold.sh <slug> "<标题>"}
-TITLE=${2:-"$SLUG"}
-OUT="${PAPER_HTML:-$PWD/html}"                      # same contract as build.mjs / setup.sh
-DIR="$OUT/$SLUG"
-[ -e "$DIR" ] && { echo "already exists: $DIR"; exit 1; }
-mkdir -p "$DIR/figs"
+// Scaffold a new topic page. usage: <js> scripts/scaffold.mjs <slug> "<title>"
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { js, skillDir } from "./lib.mjs";
 
-NAME=$(echo "$SLUG" | sed 's/_/ /g')
-cat > "$DIR/index.html" <<HTML
-<!DOCTYPE html>
+const [slug, title = slug] = process.argv.slice(2);
+if (!slug) {
+  console.error('usage: <js> scripts/scaffold.mjs <slug> "<title>"');
+  process.exit(2);
+}
+const out = process.env.PAPER_HTML || join(process.cwd(), "html");
+const dir = join(out, slug);
+
+mkdirSync(join(dir, "figs"), { recursive: true });
+
+const html = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${TITLE}</title>
+<title>${title}</title>
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -41,7 +43,7 @@ cat > "$DIR/index.html" <<HTML
 <main>
 <header class="top">
   <div class="kicker">Paper Walkthrough · arXiv xxxx.xxxxx</div>
-  <h1>${TITLE}</h1>
+  <h1>${title}</h1>
   <div class="zh">副标题：一句话说这篇论文在干什么</div>
   <div class="au">作者 · 机构　|　arXiv:xxxx.xxxxx</div>
   <div class="srcbox"><b>本页怎么写的</b>：基于 arXiv <code>/src/</code> 的 LaTeX 源码逐节阅读。凡标注「本文推算」的数字由本页自行计算。</div>
@@ -81,10 +83,9 @@ cat > "$DIR/index.html" <<HTML
 <script defer src="../assets/widgets.js"></script>
 </body>
 </html>
-HTML
+`;
 
-cat > "$DIR/README.md" <<MD
-# ${SLUG} — ${TITLE}
+const readme = `# ${slug} — ${title}
 
 ## 主题
 
@@ -105,13 +106,15 @@ cat > "$DIR/README.md" <<MD
 
 ## 生成方式
 
-- 源码：\`${PAPER_TRAIL_HOME:-./.paper-trail/src}/<id>/\`
-- 图片：\`build_figs.sh\`（pdftoppm 160 dpi + magick 压缩）
+- 源码：\`\${PAPER_TRAIL_HOME:-./.paper-trail/src}/<id>/\`
+- 图片：\`build_figs.mjs\`（pdftoppm + ImageMagick）
 - 自检：\`qa_static.py\` + \`qa_browser.js\`
-MD
-echo "created $DIR"
-echo "next:"
-echo "  1) put figures into $DIR/figs/"
-echo "  2) fill the content (see html/style-guide.html)"
-SKILL_DIR=$(cd "$(dirname "$0")/.." && pwd)
-echo "  3) python3 ${SKILL_DIR#$PWD/}/scripts/qa_static.py $DIR/index.html"
+`;
+
+writeFileSync(join(dir, "index.html"), html);
+writeFileSync(join(dir, "README.md"), readme);
+console.log(`created ${relative(process.cwd(), dir) || dir}`);
+console.log("next:");
+console.log(`  1) put figures into ${relative(process.cwd(), join(dir, "figs"))}/`);
+console.log("  2) fill the content (see the project's style-guide.html)");
+console.log(`  3) ${js()} ${relative(process.cwd(), join(skillDir, "scripts/qa_static.mjs"))} ${relative(process.cwd(), join(dir, "index.html"))}`);

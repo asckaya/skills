@@ -1,22 +1,5 @@
-#!/usr/bin/env node
-/**
- * bundle.mjs — turn a walkthrough page into ONE self-contained .html file.
- *
- *   node scripts/bundle.mjs html/<topic>/index.html
- *   bun  scripts/bundle.mjs html/<topic>/index.html -o /tmp/page.html
- *
- * Inlines every local resource the page reaches for:
- *   <link rel="stylesheet">  → <style>, with its url() (fonts) turned into data: URIs
- *   <script src>            → inline <script> (deferred ones are moved to just before </body>)
- *   <img src|srcset>, <source src|srcset>, <video poster>, favicons, style="url()"
- * Never fetches anything: remote http(s) refs are reported and left alone.
- *
- * @font-face blocks are trimmed to their .woff2 source (every browser since 2016 reads it),
- * which is what keeps a page with 25 figures under ~3 MB. Pass --no-font-trim to keep the
- * woff/ttf fallbacks.
- *
- * Exit codes: 0 ok · 1 leftover external refs · 2 bad usage · 3 missing local asset
- */
+// Inline every local asset into one .html file: css, scripts, images, fonts.
+// usage: <js> scripts/bundle.mjs index.html -o dist/page.html
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve, relative, extname, basename } from "node:path";
 
@@ -128,7 +111,7 @@ const unmask = (s) => s.replace(/\u0000(\d+)\u0000/g, (_w, i) => MASKED[+i]);
 let html = mask(readFileSync(PAGE, "utf8"));
 const orphanScripts = [];   // deferred/async <script>s, re-appended at </body>
 
-const attrRe = (name) => new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, "i");
+const attrRe = (name) => new RegExp(`(?<![-\\w])${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, "i");
 const getAttr = (tag, name) => {
   const m = tag.match(attrRe(name));
   return m ? (m[2] ?? m[3]) : null;
@@ -236,7 +219,8 @@ if (orphanScripts.length) {
 // contain src="…" strings that are examples, not requests
 const markup = html
   .replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, "$1$2")
-  .replace(/(<style\b[^>]*>)[\s\S]*?(<\/style>)/gi, "$1$2");
+  .replace(/(<style\b[^>]*>)[\s\S]*?(<\/style>)/gi, "$1$2")
+  .replace(/\sdata-[\w-]+="[^"]*"/g, "");
 const missingUrls = new Set([...missing.values()]);
 const leaks = [
   ...new Set(

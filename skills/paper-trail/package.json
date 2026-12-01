@@ -5,9 +5,7 @@
   "type": "module",
   "description": "Agent skill: turn an arXiv paper into a single-page HTML walkthrough with KaTeX math, paper figures and interactive widgets.",
   "scripts": {
-    "setup": "bash scripts/setup.sh",
-    "build": "node scripts/build.mjs",
-    "qa": "python3 scripts/qa_static.py"
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.11",

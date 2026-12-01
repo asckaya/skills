@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Build every generated asset. Output root: $PAPER_HTML (default: <cwd>/html)
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, existsSync, writeFileSync, rmSync } from 'node:fs';
@@ -11,12 +10,13 @@ const out = resolve(process.env.PAPER_HTML || join(process.cwd(), 'html'));
 const assets = join(out, 'assets');
 
 if (!existsSync(join(skill, 'node_modules'))) {
-  console.error('dependencies missing: run scripts/setup.sh (or npm install here) first');
+  console.error('devDeps missing — run `bun install` (or pnpm / yarn / npm) in this skill folder');
   process.exit(1);
 }
 mkdirSync(join(assets, 'vendor/katex/fonts'), { recursive: true });
 
-const bin = (name) => join(skill, 'node_modules/.bin', name);
+// Resolve package CLIs to their JS entry points: works on every OS, no .cmd twin.
+const cli = (pkg, rel) => join(skill, 'node_modules', pkg, rel);
 // The stylesheet lives in this skill but styles a project elsewhere: compile through a
 // generated entry that imports it and adds the project's pages as content sources.
 // Without this, Tailwind only sees the skill's own files and emits no utility classes
@@ -26,12 +26,12 @@ const run = (cmd, args) => { console.log('>', cmd, args.join(' ')); execFileSync
 
 // 1) Tailwind -> assets/style.css
 writeFileSync(entry, `@import "./src/style.css";\n@source "${relative(skill, out)}/**/*.html";\n`);
-run(bin('tailwindcss'), ['-i', entry, '-o', join(assets, 'style.css'), '--minify']);
+run(process.execPath, [cli('@tailwindcss/cli', 'dist/index.mjs'), '-i', entry, '-o', join(assets, 'style.css'), '--minify']);
 rmSync(entry, { force: true });
 
 // 2) three.js demo -> assets/vendor/traj3d.js
-run(bin('esbuild'), [join(skill, 'src/traj3d.js'), '--bundle', '--minify', '--format=iife',
-  '--target=es2020', `--outfile=${join(assets, 'vendor/traj3d.js')}`]);
+run(process.execPath, [cli('esbuild', 'bin/esbuild'), join(skill, 'src/traj3d.js'), '--bundle',
+  '--minify', '--format=iife', '--target=es2020', `--outfile=${join(assets, 'vendor/traj3d.js')}`]);
 
 // 3) KaTeX runtime + fonts
 const dist = join(skill, 'node_modules/katex/dist');
